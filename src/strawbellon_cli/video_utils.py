@@ -103,12 +103,12 @@ def convert_video_to_archival(video_source: Path, video_destination: Path) -> No
         .output(
             str(video_destination.absolute()),
             vcodec="libsvtav1",
-            preset=6,
-            crf=30,
-            **{"svtav1-params": "tune=0:film-grain=8"},
+            preset=4,
+            crf=33,
+            **{"svtav1-params": "tune=0:film-grain=8:enable-overlays=1"},
             r=30,
-            acodec="aac",
-            audio_bitrate="160k",
+            acodec="libopus",
+            audio_bitrate="96k",
             ac=2,
         )
         # Convert the above into a string which represents the ffmpeg command.
