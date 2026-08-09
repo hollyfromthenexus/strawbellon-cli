@@ -5,7 +5,13 @@ from pathlib import Path
 
 import click
 
-from strawbellon_cli.echo import echo, echo_stepline, echo_success, echo_warning
+from strawbellon_cli.echo import (
+    echo,
+    echo_error,
+    echo_stepline,
+    echo_success,
+    echo_warning,
+)
 from strawbellon_cli.styling import style_text_highlight
 from strawbellon_cli.video_utils import convert_video_to_archival, video_file_extensions
 
@@ -61,8 +67,13 @@ def convert_videos(
             continue
 
         # Encode the video to a temporary path.
-        convert_video_to_archival(source_full_path, temp_destination_full_path)
-        echo_stepline(f"Encoded to '{temp_destination_full_path}'.")
+        try:
+            convert_video_to_archival(source_full_path, temp_destination_full_path)
+            echo_stepline(f"Encoded to '{temp_destination_full_path}'.")
+        except Exception as e:  # noqa: BLE001
+            echo_error(e)
+            echo_error("Failed to encode video, skipping...")
+            continue
 
         # Move the encoded video to the final path.
         destination_parent_path.mkdir(exist_ok=True)
