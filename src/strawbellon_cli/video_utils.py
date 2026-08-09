@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from handbrake import HandBrake
-from handbrake.models.progress import Progress
+import ffmpeg
+from ffmpeg_progress_yield import FfmpegProgress
 from tqdm import tqdm
 
 from strawbellon_cli.styling import progress_bar_fmt
@@ -89,24 +89,37 @@ video_file_extensions = [
 ]
 
 
-def convert_video(
-    video_source: Path, video_destination: Path, preset_path: Path, preset_name: str
-) -> None:
-    h = HandBrake()
+def convert_video_to_archival(video_source: Path, video_destination: Path) -> None:
 
-    with tqdm(total=100, bar_format=progress_bar_fmt) as progress_bar:
-        last_progress = 0
-
-        def update_progress(p: Progress) -> None:
-            nonlocal last_progress
-            progress_bar.update(p.percent - last_progress)
-            progress_bar.set_description(p.task_description)
-            last_progress = p.percent
-
-        h.convert_title(
-            video_source,
-            video_destination,
-            "main",
-            {"preset": preset_name, "preset_files": [preset_path]},
-            progress_handler=update_progress,
+    ffmpeg_command = (
+        ffmpeg.input(str(video_source.absolute()))
+        .filter(
+            "scale",
+            "min(1920,iw)",
+            "min(1080,ih)",
+            force_original_aspect_ratio="decrease",
         )
+        .filter("yadif")  # decomb.
+        .output(
+            str(video_destination.absolute()),
+            vcodec="libsvtav1",
+            preset=6,
+            crf=30,
+            **{"svtav1-params": "tune=0:film-grain=8"},
+            r=30,
+            acodec="aac",
+            audio_bitrate="160k",
+            ac=2,
+        )
+        # Convert the above into a string which represents the ffmpeg command.
+        .compile()
+    )
+
+    with (
+        FfmpegProgress(ffmpeg_command) as ffmpeg_progress,
+        tqdm(
+            total=100, unit="%", bar_format=progress_bar_fmt, desc="Converting"
+        ) as progress_bar,
+    ):
+        for new_progress in ffmpeg_progress.run_command_with_progress():
+            progress_bar.update(new_progress - progress_bar.n)

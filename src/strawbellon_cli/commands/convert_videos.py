@@ -1,18 +1,12 @@
 from collections.abc import Iterator
 from glob import iglob
-from os import path
 from pathlib import Path
 
 import click
 
 from strawbellon_cli.echo import echo, echo_stepline, echo_success
 from strawbellon_cli.styling import style_text_highlight
-from strawbellon_cli.video_utils import convert_video, video_file_extensions
-
-default_preset_path = path.join(
-    path.dirname(__file__), "..", "handbrake-presets", "AV1-ARCHIVE.json"
-)
-default_preset_name = "AV1-ARCHIVE"
+from strawbellon_cli.video_utils import convert_video_to_archival, video_file_extensions
 
 
 @click.command()
@@ -24,17 +18,9 @@ default_preset_name = "AV1-ARCHIVE"
     "destination-directory",
     type=click.Path(file_okay=False, dir_okay=True, path_type=Path),
 )
-@click.argument(
-    "preset-path",
-    type=click.Path(file_okay=True, dir_okay=False, exists=True, path_type=Path),
-    default=Path(default_preset_path),
-)
-@click.argument("preset-name", default=default_preset_name)
 def convert_videos(
     source_directory: Path,
     destination_directory: Path,
-    preset_path: Path,
-    preset_name: str,
 ) -> None:
     """
     Recursively convert all files within some directory, and write them out to a
@@ -46,13 +32,6 @@ def convert_videos(
     destination-directory: The path to the directory which will hold the converted
     videos. If this path / required subpaths don't exist, this command will create
     them as needed.
-
-    preset-path: The path to the handbrake preset json to load, which holds the
-    preset that should be used when encoding the videos. Defaults to the
-    AV1-ARCHIVE.json preset included with strawbellon.
-
-    preset-name: The name of the handbrake preset to use when encoding the videos.
-    Defaults to AV1-ARCHIVE.
     """
 
     # Locate all video paths, recursively, under the source directory.
@@ -74,12 +53,7 @@ def convert_videos(
         destination_parent_path.mkdir(exist_ok=True)
 
         # ...and encode the video!
-        convert_video(
-            source_full_path,
-            destination_full_path,
-            preset_path,
-            preset_name,
-        )
+        convert_video_to_archival(source_full_path, destination_full_path)
         echo_stepline(f"Encoded to '{destination_full_path}'.")
 
     echo_success(
