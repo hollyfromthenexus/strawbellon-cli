@@ -70,6 +70,11 @@ def convert_videos(
             echo_warning("Video already exists, skipping...")
             continue
 
+        # If there's already a partially converted video, remove it so the new encode doesn't freeze.
+        if temp_destination_full_path.exists():
+            temp_destination_full_path.unlink(missing_ok=True)
+            echo_warning("Partial encode found, removing and re-trying...")
+
         # Encode the video to a temporary path.
         try:
             convert_video_to_archival(source_full_path, temp_destination_full_path)
