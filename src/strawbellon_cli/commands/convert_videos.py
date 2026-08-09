@@ -1,6 +1,7 @@
 import shutil
 from collections.abc import Iterator
 from glob import iglob
+from os import path
 from pathlib import Path
 
 import click
@@ -47,7 +48,7 @@ def convert_videos(
     echo_stepline(f"Located {len(video_src_paths)} videos.")
 
     temp_destination = destination_directory / ".tmp-strawbellon"
-    temp_destination.mkdir(exist_ok=True)
+    temp_destination.mkdir(exist_ok=True, parents=True)
     echo_stepline(f"Created temp dir '{temp_destination}'.")
 
     # Encode each video, and make sure the destination structure matches the source structure.
@@ -58,8 +59,11 @@ def convert_videos(
         # Setup paths so that the destination path matches the structure of the source.
         source_full_path = source_directory / video_src
         destination_parent_path = destination_directory / video_src.parent
-        destination_full_path = destination_parent_path / video_src.name
-        temp_destination_full_path = temp_destination / video_src.name
+        (filename, _) = path.splitext(video_src.name)
+        new_filename = filename + ".mkv"
+
+        destination_full_path = destination_parent_path / new_filename
+        temp_destination_full_path = temp_destination / new_filename
 
         # If there's already a video at the final path, skip this video.
         if destination_full_path.exists():
@@ -76,7 +80,7 @@ def convert_videos(
             continue
 
         # Move the encoded video to the final path.
-        destination_parent_path.mkdir(exist_ok=True)
+        destination_parent_path.mkdir(exist_ok=True, parents=True)
         temp_destination_full_path.move(destination_full_path)
         echo_stepline(f"Moved to '{destination_full_path}'.")
 
