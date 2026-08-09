@@ -1,7 +1,7 @@
+from collections.abc import Iterator
 from glob import iglob
 from os import path
 from pathlib import Path
-from typing import Iterator
 
 import click
 
