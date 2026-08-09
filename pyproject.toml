@@ -21,6 +21,8 @@ classifiers = [
 ]
 dependencies = [
     "click>=8.4.2",
+    "pyhandbrake>=2.0.1",
+    "tqdm>=4.70.0",
 ]
 
 [project.urls]

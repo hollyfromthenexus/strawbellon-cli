@@ -1,6 +1,6 @@
 import click
 
-from .commands import hello
+from .commands import convert_videos, hello
 
 
 @click.group()
@@ -9,4 +9,5 @@ def cli() -> None:
     pass
 
 
+cli.add_command(convert_videos)
 cli.add_command(hello)
