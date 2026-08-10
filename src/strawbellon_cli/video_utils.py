@@ -102,6 +102,7 @@ def convert_video_to_archival(video_source: Path, video_destination: Path) -> No
         .filter("yadif")  # decomb.
         .output(
             str(video_destination.absolute()),
+            map="0:a",
             vcodec="libsvtav1",
             preset=4,
             crf=33,
